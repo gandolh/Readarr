@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Organizer
         private readonly ICached<BookFormat[]> _bookFormatCache;
         private readonly Logger _logger;
 
-        private static readonly Regex TitleRegex = new Regex(@"\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[a-z0-9]+))?(?<suffix>[- ._)\]]*)\}",
+        private static readonly Regex TitleRegex = new Regex(@"(?<escaped>\{\{|\}\})|\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[a-z0-9]+))?(?<suffix>[- ._)\]]*)\}",
                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex PartRegex = new Regex(@"\{(?<prefix>[^{]*?)(?<token1>PartNumber|PartCount)(?::(?<customFormat1>[a-z0-9]+))?(?<separator>.*(?=PartNumber|PartCount))?((?<token2>PartNumber|PartCount)(?::(?<customFormat2>[a-z0-9]+))?)?(?<suffix>[^}]*)\}",
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Organizer
                 AddMediaInfoTokens(tokenHandlers, bookFile);
                 AddCustomFormats(tokenHandlers, author, bookFile, customFormats);
                 var component = ReplacePartTokens(splitPattern, tokenHandlers, namingConfig).Trim();
-                component = ReplaceTokens(component, tokenHandlers, namingConfig).Trim();
+                component = ReplaceTokens(component, tokenHandlers, namingConfig, true).Trim();
 
                 /* Determine how long the name is and compute the max book title length based on what is left below the max */
                 var maxPathSegmentLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath);
@@ -404,7 +404,7 @@ namespace NzbDrone.Core.Organizer
             return TitleRegex.Replace(pattern, match => ReplaceToken(match, tokenHandlers, namingConfig, escape));
         }
 
-        private string ReplaceToken(Match match, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, NamingConfig namingConfig, bool escape = false)
+        private string ReplaceToken(Match match, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, NamingConfig namingConfig, bool escape)
         {
             if (match.Groups["escaped"].Success)
             {
@@ -440,10 +440,15 @@ namespace NzbDrone.Core.Organizer
             var tokenHandler = tokenHandlers.GetValueOrDefault(tokenMatch.Token, m => string.Empty);
 
             var replacementText = tokenHandler(tokenMatch);
-            if (replacementText == null)
+
+            if (replacementText == null && escape)
             {
-                // Preserve original token if handler returned null
+                // Preserve original token if handler returned null and escape is true
                 return match.Value;
+            }
+            else if (replacementText == null)
+            {
+                return "";
             }
 
             replacementText = replacementText.Trim();
