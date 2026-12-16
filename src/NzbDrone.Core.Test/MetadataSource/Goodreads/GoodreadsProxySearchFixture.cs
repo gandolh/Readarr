@@ -5,6 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Http;
+using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Goodreads;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -20,6 +21,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Goodreads
         public void Setup()
         {
             UseRealHttp();
+
+            Mocker.GetMock<IMetadataRequestBuilder>()
+                .Setup(x => x.GetRequestBuilder())
+                .Returns(new HttpRequestBuilder("https://api.bookinfo.pro/{route}").CreateFactory());
 
             Mocker.GetMock<ICachedHttpResponseService>()
                 .Setup(x => x.Get<List<SearchJsonResource>>(It.IsAny<HttpRequest>(), It.IsAny<bool>(), It.IsAny<TimeSpan>()))
