@@ -45,7 +45,7 @@
     "history": "4.10.1",
     "jdu": "1.0.0",
     "jquery": "3.7.1",
-    "lodash": "4.17.21",
+    "lodash": "4.18.1",
     "mobile-detect": "1.4.5",
     "moment": "2.30.1",
     "mousetrap": "1.6.5",
@@ -119,7 +119,7 @@
     "html-webpack-plugin": "5.6.0",
     "loader-utils": "^3.2.1",
     "mini-css-extract-plugin": "2.9.1",
-    "postcss": "8.4.47",
+    "postcss": "8.5.35",
     "postcss-color-function": "4.1.0",
     "postcss-loader": "7.3.0",
     "postcss-mixins": "9.0.4",
@@ -140,6 +140,10 @@
     "webpack-cli": "5.1.4",
     "webpack-livereload-plugin": "3.0.2",
     "worker-loader": "3.0.8"
+  },
+  "resolutions": {
+    "**/postcss-url/minimatch": "3.1.5",
+    "**/@typescript-eslint/typescript-estree/minimatch": "9.0.9"
   },
   "volta": {
     "node": "24.24.0",
