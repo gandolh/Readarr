@@ -210,5 +210,23 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             result.Should().Be(expected);
             result.Length.Should().Be(255);
         }
+
+        [Test]
+        public void should_keep_literal_braces_when_truncating_a_long_book_title_with_braces()
+        {
+            var authorName = "Brandon Sanderson";
+            var bookTitle = "My {Quality Full} Title " + new string('x', 400);
+            var seriesName = "The Stormlight Archive";
+            var seriesNumber = "5";
+
+            // "{Vol} Brandon Sanderson - " is 26 characters, so 229 are left for the title: 226 kept plus "..."
+            var expected = "{Vol} Brandon Sanderson - My {Quality Full} Title " + new string('x', 202) + "...";
+            _namingConfig.StandardBookFormat = "{{Vol}} {Author Name} - {Book Title}";
+            var (author, edition) = BuildTestInputs(authorName, bookTitle, seriesName, seriesNumber);
+
+            var result = Subject.BuildBookFileName(author, edition, _bookFile);
+            result.Should().Be(expected);
+            result.Length.Should().Be(255);
+        }
     }
 }
