@@ -173,6 +173,17 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [Test]
+        public void postgres_where_in_array()
+        {
+            var array = new[] { 1, 2, 3 };
+            _subject = Where(x => array.Contains(x.Id));
+
+            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = ANY (('{{1, 2, 3}}')))");
+
+            _subject.Parameters.ParameterNames.Should().BeEmpty();
+        }
+
+        [Test]
         public void postgres_where_in_string_list()
         {
             var list = new List<string> { "first", "second", "third" };

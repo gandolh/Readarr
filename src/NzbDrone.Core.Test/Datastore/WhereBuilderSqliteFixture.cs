@@ -175,6 +175,17 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [Test]
+        public void where_in_array()
+        {
+            var array = new[] { 1, 2, 3 };
+            _subject = Where(x => array.Contains(x.Id));
+
+            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" IN (1, 2, 3))");
+
+            _subject.Parameters.ParameterNames.Should().BeEmpty();
+        }
+
+        [Test]
         public void enum_as_int()
         {
             _subject = WhereMetadata(x => x.Status == AuthorStatusType.Continuing);
