@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
         }
 
-        private (Author, Edition) BuildTestInputs(string authorName, string bookTitle, string seriesName, string seriesNumber)
+        private (Author Author, Edition Edition) BuildTestInputs(string authorName, string bookTitle, string seriesName, string seriesNumber)
         {
             var author = Builder<Author>
                 .CreateNew()

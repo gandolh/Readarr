@@ -115,17 +115,21 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_mark_as_imported_if_all_files_were_rejected()
         {
             Mocker.GetMock<IDownloadedBooksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
-                  .Returns(new List<ImportResult>
-                           {
-                               new ImportResult(
-                                   new ImportDecision<LocalBook>(
-                                       new LocalBook { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() }, new Rejection("Rejected!")), "Test Failure"),
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Returns(new List<ImportResult>
+                {
+                    new ImportResult(
+                        new ImportDecision<LocalBook>(
+                            new LocalBook { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() },
+                            new Rejection("Rejected!")),
+                        "Test Failure"),
 
-                               new ImportResult(
-                                   new ImportDecision<LocalBook>(
-                                       new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic() }, new Rejection("Rejected!")), "Test Failure")
-                           });
+                    new ImportResult(
+                        new ImportDecision<LocalBook>(
+                            new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic() },
+                            new Rejection("Rejected!")),
+                        "Test Failure")
+                });
 
             Subject.Import(_trackedDownload);
 
@@ -139,17 +143,21 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_mark_as_imported_if_no_tracks_were_parsed()
         {
             Mocker.GetMock<IDownloadedBooksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
-                  .Returns(new List<ImportResult>
-                           {
-                               new ImportResult(
-                                   new ImportDecision<LocalBook>(
-                                       new LocalBook { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() }, new Rejection("Rejected!")), "Test Failure"),
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Returns(new List<ImportResult>
+                {
+                    new ImportResult(
+                        new ImportDecision<LocalBook>(
+                            new LocalBook { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() },
+                            new Rejection("Rejected!")),
+                        "Test Failure"),
 
-                               new ImportResult(
-                                   new ImportDecision<LocalBook>(
-                                       new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic() }, new Rejection("Rejected!")), "Test Failure")
-                           });
+                    new ImportResult(
+                        new ImportDecision<LocalBook>(
+                            new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic() },
+                            new Rejection("Rejected!")),
+                        "Test Failure")
+                });
 
             _trackedDownload.RemoteBook.Books.Clear();
 
@@ -325,7 +333,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
                     new ImportResult(
                         new ImportDecision<LocalBook>(
-                            new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv", Book = books[1], Author = _author }), "Test Failure")
+                            new LocalBook { Path = @"C:\TestPath\Droned.S01E02.mkv", Book = books[1], Author = _author }),
+                        "Test Failure")
                 });
 
             var history = Builder<EntityHistory>.CreateListOfSize(2)
