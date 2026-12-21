@@ -70,5 +70,17 @@ namespace NzbDrone.Api.Test.SearchTests
             // The metadata source caches this book, and adding the author saves it from that cache.
             _edition.Images.Single().Url.Should().Be(CoverUrl);
         }
+
+        [Test]
+        public void should_return_a_book_with_no_monitored_edition()
+        {
+            _edition.Monitored = false;
+
+            var results = (List<SearchResource>)Subject.Search("author:11139");
+
+            var book = results.Single().Book;
+            book.Title.Should().Be("Frankenstein");
+            book.Editions.Single().ForeignEditionId.Should().Be("4836639");
+        }
     }
 }
