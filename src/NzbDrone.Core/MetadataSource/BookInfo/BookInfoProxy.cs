@@ -99,7 +99,7 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
                     return PollAuthor(foreignAuthorId);
                 }
 
-                return PollAuthorUncached(foreignAuthorId);
+                return MapAuthor(PollAuthorResource(foreignAuthorId));
             }
             catch (BookInfoException e)
             {
@@ -588,8 +588,9 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
 
         private Author PollAuthor(string foreignAuthorId)
         {
-            return _authorCache.GetOrAdd(foreignAuthorId,
-                () => PollAuthorUncached(foreignAuthorId),
+            // Callers change the author they get, so cache the server's answer and map it for each of them
+            var resource = _authorCache.GetOrAdd(foreignAuthorId,
+                () => PollAuthorResource(foreignAuthorId),
                 new LazyCacheEntryOptions
                 {
                     AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10),
@@ -598,9 +599,11 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
                     SlidingExpiration = TimeSpan.FromMinutes(1),
                     ExpirationMode = ExpirationMode.ImmediateEviction
                 }.RegisterPostEvictionCallback((key, value, reason, state) => _logger.Debug($"Clearing cache for {key} due to {reason}")));
+
+            return MapAuthor(resource);
         }
 
-        private Author PollAuthorUncached(string foreignAuthorId)
+        private AuthorResource PollAuthorResource(string foreignAuthorId)
         {
             AuthorResource resource = null;
 
@@ -656,7 +659,7 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
                 throw new BookInfoException($"Failed to get works for {foreignAuthorId}");
             }
 
-            return MapAuthor(resource);
+            return resource;
         }
 
         private Tuple<string, Book, List<AuthorMetadata>> PollBook(string foreignBookId)
@@ -880,8 +883,8 @@ namespace NzbDrone.Core.MetadataSource.BookInfo
                 TitleSlug = resource.ForeignId.ToString(),
                 CleanTitle = Parser.Parser.CleanAuthorName(resource.Title),
                 ReleaseDate = resource.ReleaseDate,
-                Genres = resource.Genres,
-                RelatedBooks = resource.RelatedWorks
+                Genres = resource.Genres?.ToList(),
+                RelatedBooks = resource.RelatedWorks?.ToList()
             };
 
             book.Links.Add(new Links { Url = resource.Url, Name = "Goodreads Editions" });
